@@ -1,8 +1,11 @@
+import type { Metadata } from 'next';
 import CamerasApp, { type PublicCamera } from '@/components/CamerasApp';
 import { intervalOf, readConfig } from '@/lib/config';
 import s from './page.module.css';
 
 export const dynamic = 'force-dynamic';
+// canonical só na home (o metadata do layout raiz vale para /login e /admin também)
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export default async function Home() {
   const cfg = await readConfig();
