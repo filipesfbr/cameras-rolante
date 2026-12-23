@@ -10,6 +10,7 @@ Node 24 (o do Dockerfile e do CI) e `ffmpeg` no PATH. Não há `.env.example` ve
 - `R2_PUBLIC_URL`: URL pública do bucket (`https://pub-….r2.dev` ou domínio próprio, recomendado em produção porque o `r2.dev` tem limite de taxa), sem barra final. O bucket público expõe leitura, não listagem.
 - `ADMIN_PASSWORD`: senha do `/admin`; também assina o cookie de sessão.
 - `TZ`: `America/Sao_Paulo`.
+- `CAPTURE_OFF=1`: **só no ambiente local**. Não sobe o agendador, para o `npm run dev` não gravar prints no bucket real.
 - Upload falhando com erro de assinatura ou header não suportado: confira `requestChecksumCalculation: 'WHEN_REQUIRED'` em `lib/r2.ts`.
 
 ## Comandos
@@ -23,7 +24,7 @@ npm run build       # output: 'standalone', é o que o Dockerfile roda
 
 ## Arquitetura
 
-- `instrumentation.ts` sobe o agendador (`lib/capture.ts`) junto com o servidor. Sem `R2_ACCOUNT_ID` ele não sobe.
+- `instrumentation.ts` sobe o agendador (`lib/capture.ts`) junto com o servidor. Sem `R2_ACCOUNT_ID` ou com `CAPTURE_OFF` ele não sobe.
 - **A captura roda dentro do processo do servidor:** um `setTimeout` por câmera, `ffmpeg` puxa o frame do m3u8 (mata em 30 s) e sobe `full` + `thumb` pro R2. Falha só registra `[captura]` no log e o timer é rearmado. Processo parado = sem prints.
 - `lib/state.ts` guarda timers e flags em `globalThis`: o Next compila `instrumentation.ts` e as Server Actions em bundles separados, então estado em módulo não é compartilhado.
 - `config.json` no R2 é a fonte da configuração (editada no `/admin`, relida a cada ciclo). Os defaults ficam em `lib/config.ts`.
@@ -52,7 +53,7 @@ repo `filipesfbr/workflow-test`: leia o README dele antes de mexer no fluxo ou s
 
 ## Cuidados
 
-- **Uma réplica só.** Duas instâncias gravam prints duplicados no mesmo bucket. O `npm run dev` local usa o `.env.local`, que aponta pro bucket real, e também grava lá.
+- **Uma réplica só.** Duas instâncias gravam prints duplicados no mesmo bucket. O `npm run dev` local usa o `.env.local`, que aponta pro bucket real: sem `CAPTURE_OFF=1` ele também grava lá. O `/admin` local continua editando a configuração de produção.
 - Não rode `npm run build` com o `next dev` ligado: os dois usam `.next`.
 - Push feito com `GITHUB_TOKEN` (bump, sync) não dispara workflow: o commit do bump não gera run de CI.
 - Render Free (Docker, Health Check Path `/api/health`): o serviço dorme após 15 min sem tráfego e a captura para junto. Um monitor de uptime (UptimeRobot) pinga o `/api/health` a cada 10 min ou menos; se ele sair do ar, os prints param.
