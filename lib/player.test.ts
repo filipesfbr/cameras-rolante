@@ -42,11 +42,11 @@ test('sinal voltou de verdade: ao vivo após 10 s contínuos e contador zerado',
   assert.deepEqual(run(12, 30, () => true), { states: [[11, 'live']], failedAt: null, attempts: 0 });
 });
 
-test('nunca desiste: 9 falhas em ritmo rápido, depois a cada 30 s', () => {
+test('nunca desiste: 9 falhas em ritmo rápido, depois a cada 25 s', () => {
   assert.deepEqual(fail(0), { attempts: 1, state: 'retrying', delay: 3000 });
   assert.deepEqual(fail(8), { attempts: 9, state: 'retrying', delay: 3000 });
-  assert.deepEqual(fail(9), { attempts: 10, state: 'down', delay: 30_000 });
-  assert.deepEqual(fail(500), { attempts: 501, state: 'down', delay: 30_000 });
+  assert.deepEqual(fail(9), { attempts: 10, state: 'down', delay: 25_000 });
+  assert.deepEqual(fail(500), { attempts: 501, state: 'down', delay: 25_000 });
 });
 
 test('stateText junta o último print só quando está sem sinal', () => {

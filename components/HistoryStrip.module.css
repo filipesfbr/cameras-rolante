@@ -1,76 +1,102 @@
 .panel {
-  background: var(--bg);
-  border-top: 1px solid var(--rule-soft);
-  padding: 16px;
+  border-top: 1px solid var(--rule);
+  padding: 8px 0 10px;
 }
-.eyebrow {
-  font-size: 11px;
-  color: var(--body);
-  font-weight: 600;
-  margin-bottom: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+.head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  margin-bottom: 8px;
+}
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 .news {
-  background: var(--selection);
-  color: var(--accent);
+  height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--accent);
   border-radius: 10px;
-  padding: 2px 8px;
-  font-size: 10px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  background: var(--selection);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
-.hint {
-  font-size: 12px;
-  color: var(--body);
-  padding: 8px 0;
+.day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
 }
-.retry {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--accent);
+.day select {
+  appearance: none;
+  height: 44px;
+  padding: 0 38px 0 14px;
+  border: 1px solid var(--chip-border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* menor que isso o iPhone dá zoom ao focar */
+  font-weight: 500;
   cursor: pointer;
-  font-size: inherit;
+}
+.day select:hover {
+  border-color: var(--accent);
+}
+.day svg {
+  position: absolute;
+  right: 11px;
+  pointer-events: none;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 94px; /* reserva a altura das miniaturas: carregar não empurra a página */
+  padding-left: 12px;
 }
 .strip {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  gap: 8px;
+  gap: 10px;
   overflow-x: auto;
-  padding-bottom: 4px;
+  /* folga de 3 px para o contorno do selecionado não ser cortado pela rolagem */
+  margin: -3px 0 0 -3px;
+  padding: 3px 12px 6px 3px;
   scrollbar-width: thin;
   scrollbar-color: var(--chip-border) transparent;
 }
-.strip::-webkit-scrollbar {
-  height: 6px;
-}
-.strip::-webkit-scrollbar-track {
-  background: transparent;
-}
-.strip::-webkit-scrollbar-thumb {
-  background: var(--chip-border);
-  border-radius: 3px;
-}
 .item {
-  flex-shrink: 0;
-  width: 96px;
+  flex: none;
+  width: 112px;
   padding: 0;
   border: none;
+  border-radius: 9px;
   background: none;
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
   cursor: pointer;
-  font-family: inherit;
+}
+.item[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 700;
 }
 .thumb {
   position: relative;
   display: block;
-  height: 64px;
-  border-radius: 8px;
-  border: 1px solid var(--rule);
+  aspect-ratio: 16 / 9;
+  margin-bottom: 5px;
+  border-radius: 9px;
   overflow: hidden;
   background: var(--image-bg); /* aparece enquanto a imagem carrega */
 }
@@ -81,36 +107,71 @@
   display: block;
 }
 .item:hover .thumb {
-  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
-.selected .thumb {
-  border-color: var(--accent);
-  outline: 1px solid var(--accent);
+.item[aria-pressed='true'] .thumb {
+  box-shadow: 0 0 0 3px var(--accent);
 }
-.selected .time {
-  color: var(--accent);
+/* "Ao vivo": primeiro quadro, fora da rolagem, sempre à vista */
+.live .thumb {
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--chip-border);
 }
-.day {
+.live .thumb i {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.chip {
   position: absolute;
-  top: 4px;
-  left: 4px;
-  background: rgba(0, 0, 0, 0.65);
-  color: #d5d8de;
-  font-variant-numeric: tabular-nums;
-  font-size: 9px;
-  padding: 1px 4px;
-  border-radius: 4px;
-}
-.time {
-  display: block;
-  font-size: 10px;
-  color: var(--body);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  margin-top: 6px;
-  letter-spacing: 0.3px;
+  top: 5px;
+  left: 5px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: rgba(20, 17, 14, 0.82);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
 }
 .sentinel {
-  flex-shrink: 0;
+  flex: none;
   width: 1px;
+}
+.hint {
+  margin: 0;
+  padding: 18px 12px 0 0;
+  font-size: 15px;
+  color: var(--body);
+}
+.retry {
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.item:focus-visible,
+.news:focus-visible,
+.retry:focus-visible,
+.day select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .head {
+    padding-inline: 16px;
+  }
+  .row {
+    padding-left: 16px;
+  }
+  .item {
+    width: 104px;
+  }
 }

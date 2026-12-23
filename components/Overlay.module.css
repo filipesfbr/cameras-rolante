@@ -1,29 +1,129 @@
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(38, 34, 29, 0.9); /* --ink com transparência */
+/* telas de vídeo são escuras nos dois temas */
+.overlay {
+  --ink: var(--creme);
+  --body: #d9cfc0;
+  --muted: #a89f92;
+  --card: #312c27;
+  --chip-border: #5a534b;
+  --accent: #d98a52;
+  --ok: #7cc488;
+  --bad: #f08b80;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border: none;
+  background: #181512;
+  color: var(--ink);
+}
+.overlay[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.top {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 24px;
-  z-index: 1000;
-}
-.box {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 100%;
-  max-height: 100%;
-}
-.media {
-  max-width: 100%;
-  max-height: 88vh;
-  background: var(--tinta);
-  border-radius: 8px;
-  display: block;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
 }
 .title {
-  font-size: 13px;
-  color: var(--creme);
-  text-align: center;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.status {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 15px;
+  color: var(--body);
+}
+.note {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.stage {
+  display: flex;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.media {
+  width: 100%;
+  height: 100%;
+  margin: auto;
+}
+.media > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 20px 18px;
+}
+.tip,
+.controls .zoom {
+  display: none;
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .top {
+    padding: 10px 10px 10px 16px;
+  }
+  .near .media {
+    flex: none;
+    width: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .tip {
+    display: block;
+    margin: 0;
+    padding: 10px 16px 0;
+    font-size: 14px;
+    text-align: center;
+    color: var(--body);
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px 16px 20px;
+  }
+  .controls > * {
+    grid-column: span 3;
+    padding: 0 8px;
+  }
+  .controls > .small {
+    grid-column: span 2;
+    height: 56px;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .controls .zoom {
+    display: inline-flex;
+  }
+  /* sozinho na linha (galeria do admin) */
+  .controls > .zoom:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* celular deitado: a altura é da imagem */
+@media (max-height: 480px) {
+  .top {
+    padding-block: 4px;
+  }
+  .controls {
+    padding-block: 6px;
+  }
 }

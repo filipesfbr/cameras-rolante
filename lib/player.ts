@@ -12,7 +12,7 @@ export const isOffline = (s: PlayerState) => s === 'retrying' || s === 'down' ||
 
 const FAST_TRIES = 10;
 const FAST_MS = 3_000;
-const SLOW_MS = 30_000;
+const SLOW_MS = 25_000; // com a conexão e os 10 s de prova, o vídeo volta em até 40 s
 const PATIENCE_MS = 10_000; // sem imagem por tanto tempo = mostra o último print, sem cortar a tentativa
 const START_MS = 30_000; // prazo da primeira imagem: conexão lenta precisa dele para baixar o primeiro trecho
 const STALL_MS = 8_000; // já reproduzia e parou

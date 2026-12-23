@@ -6,13 +6,17 @@
 
 .footer {
   margin: 0 var(--gutter);
-  padding: 16px 0 20px;
+  padding: 18px 0 26px;
   border-top: 1px solid var(--rule);
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.75;
   color: var(--muted);
   text-align: center;
 }
 .footer p {
   margin: 0;
+}
+.footer a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

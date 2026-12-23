@@ -1,92 +1,73 @@
+/* assinatura à esquerda; relógio, tela cheia e tema à direita */
 .header {
-  padding: 24px var(--gutter) 0;
-}
-/* assinatura à esquerda, relógio e botão do mosaico à direita */
-.bar {
-  display: flex;
-  flex-wrap: wrap; /* tela estreita: relógio e mosaico descem pra baixo da marca */
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-.right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  padding: 14px var(--gutter);
 }
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
+  margin-right: auto;
   font-size: 20px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em; /* igual à .lockup do Impostômetro Rolante */
-  color: var(--ink);
+  white-space: nowrap;
+}
+.brand svg {
+  flex: none;
 }
 .brandAccent {
-  color: var(--accent);
-}
-.title {
-  margin: 0 0 16px;
-  font-size: 34px;
-  line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-  text-wrap: balance;
-}
-.sub {
-  margin: 0;
-  max-width: 62ch;
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--body);
-}
-.gridBtn {
-  background: var(--card);
-  color: var(--body);
-  border: 1px solid var(--chip-border);
-  border-radius: 8px;
-  padding: 9px;
-  width: 38px;
-  height: 38px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.gridBtn:hover {
-  color: var(--ink);
-}
-.gridBtn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  color: var(--brand);
 }
 /* botão de tema: mostra o sol no escuro (vai pro claro) e a lua no claro */
 :global([data-theme='dark']) .moon,
 :global([data-theme='light']) .sun {
   display: none;
 }
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 4px var(--gutter) 14px;
+}
+.title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.summary {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--body);
+}
 .notice {
-  margin: 24px var(--gutter) 0;
-  background: var(--bad-bg);
-  color: var(--ink);
+  margin: 0 var(--gutter) 14px;
+  padding: 10px 16px;
   border: 1px solid var(--bad-border);
   border-radius: 14px;
-  padding: 10px 16px;
-  font-size: 13px;
+  background: var(--bad-bg);
+  font-size: 15px;
   text-align: center;
 }
 .main {
-  padding: 24px var(--gutter) 32px;
   flex: 1;
+  padding: 0 var(--gutter) 24px;
 }
-.columns {
-  column-count: var(--cols, 1); /* máximo de colunas, conforme a quantidade de câmeras */
-  column-width: 380px; /* piso: em tela estreita cai pra menos colunas (mobile = 1) */
-  column-gap: 22px;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 16px;
+  align-items: start;
 }
 .solo {
   /* 1 câmera: limita a largura pelo que cabe em 60vh de vídeo, para os prints ficarem visíveis embaixo */
@@ -95,11 +76,38 @@
 }
 .empty {
   color: var(--body);
-  font-size: 14px;
 }
 
 @media (max-width: 760px) {
+  .header {
+    padding-block: 8px;
+  }
+  .brand {
+    gap: 9px;
+    font-size: 18px;
+  }
+  .heading {
+    padding-block: 4px 12px;
+  }
   .title {
-    font-size: 26px;
+    font-size: 22px;
+  }
+  .summary {
+    font-size: 15px;
+  }
+  .main {
+    padding-inline: 0;
+  }
+  .empty {
+    padding-inline: var(--gutter);
+  }
+  .solo {
+    max-width: none;
+  }
+}
+/* celular em pé: a tela cheia só repetiria a página, uma câmera embaixo da outra */
+@media (max-width: 760px) and (orientation: portrait) {
+  .header .wideOnly {
+    display: none;
   }
 }

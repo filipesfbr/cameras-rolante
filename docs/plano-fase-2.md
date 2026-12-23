@@ -1,6 +1,6 @@
 # Plano da Fase 2: experiência de uso do Câmeras Rolante
 
-**Status:** não iniciada. A Fase 0 saiu na v1.1.4 (dependências, cabeçalhos de segurança, canonical e 301 do domínio antigo). Plano revisado contra o código e a produção em 22/12/2026.
+**Status:** implementada na branch `feat/v2`; faltam o teste em celular real, o PR e a release v2.0.0. A Fase 0 saiu na v1.1.4 (dependências, cabeçalhos de segurança, canonical e 301 do domínio antigo). Plano revisado contra o código e a produção em 22/12/2026.
 
 **Contexto e decisões já tomadas:**
 
@@ -42,7 +42,7 @@ Ordem dos commits: `0 → 1 → 6 → 3 → 4 → 5 → 2`. A numeração dos it
 
 **O que falta no player atual para isso funcionar** (`components/CameraPlayer.tsx`):
 
-- **Ele desiste.** Depois de 10 falhas seguidas, só o botão de recarregar reinicia. Para o vídeo voltar sozinho, precisa continuar tentando em ritmo lento (a cada 30 s).
+- **Ele desiste.** Depois de 10 falhas seguidas, só o botão de recarregar reinicia. Para o vídeo voltar sozinho, precisa continuar tentando em ritmo lento (a cada 25 s).
 - **Uma transmissão congelada pode parecer ao vivo.** O evento `playing` zera o contador de falhas. Se a lista do stream parar de avançar, cada recarga toca os últimos segundos e volta a marcar "AO VIVO", sem nunca chegar a "FORA DO AR". O contador só deve zerar depois de cerca de 10 s de reprodução contínua.
 - **iPhone antigo não detecta a queda.** Sem suporte a hls.js, o vídeo usa o HLS nativo, e esse caminho não escuta o evento `error`. O status fica preso em "carregando…".
 - **"conectando…" aparece em verde**, com a mesma cor do "AO VIVO".
@@ -160,7 +160,7 @@ Ordem dos commits: `0 → 1 → 6 → 3 → 4 → 5 → 2`. A numeração dos it
 - **No celular em pé, o mosaico repete a página:** uma câmera embaixo da outra, na largura toda.
 - **O botão de atualizar perde a função** quando o player se recupera sozinho (item 1).
 
-**Protótipo:** [Câmeras Rolante v2](https://claude.ai/artifact/EJZ1rzcdRnW9H9RpFjYSiF) (privado, aguardando aprovação).
+**Protótipo:** [Câmeras Rolante v2](https://claude.ai/artifact/EJZ1rzcdRnW9H9RpFjYSiF) (privado, aprovado em 22/12/2026).
 
 **O que o protótipo propõe:**
 

@@ -30,7 +30,9 @@ npm run build       # output: 'standalone', é o que o Dockerfile roda
 - `config.json` no R2 é a fonte da configuração (editada no `/admin`, relida a cada ciclo). Os defaults ficam em `lib/config.ts`.
 - Keys: `shots/<camId>/<AAAA-MM-DD>/<HHmmss>.jpg` e `.thumb.jpg`. A ordem alfabética do `ListObjectsV2` é a cronológica, por isso não há índice. O dia é sempre o de Brasília (`lib/time.ts`).
 - Retenção: `sweep()` em `lib/storage.ts` roda ao subir e a cada 24 h. Não há regra de lifecycle no R2.
-- As imagens vêm direto da URL pública do bucket (`R2_PUBLIC_URL`); o servidor só entrega a lista de keys em `/api/frames`.
+- As imagens vêm direto da URL pública do bucket (`R2_PUBLIC_URL`); o servidor só entrega a lista de keys e de dias em `/api/frames`.
+- Player: as regras de reconexão ficam em `lib/player.ts` (puro, com teste) e `components/CameraPlayer.tsx` as liga ao `<video>`. Cartão, tela ampliada e tela cheia usam o mesmo `useLive`; só um deles baixa o stream de cada câmera por vez, e nenhum com a aba oculta.
+- Link compartilhado: `/?cam=<id>&print=<AAAA-MM-DDTHHmmss>` (`lib/link.ts`), resolvido no servidor em `app/page.tsx`, que também monta a prévia (`og:image` = o print).
 - Auth: cookie HMAC assinado com `ADMIN_PASSWORD` (`lib/session.ts`). O `proxy.ts` só redireciona; **toda Server Action de mutação tem que chamar `requireAdmin()`**, porque Server Action é endpoint público.
 
 ## Pipeline
@@ -61,10 +63,18 @@ repo `filipesfbr/workflow-test`: leia o README dele antes de mexer no fluxo ou s
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

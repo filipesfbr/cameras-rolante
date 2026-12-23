@@ -52,19 +52,22 @@ Regras: respiro ao redor da assinatura igual à largura do símbolo; mínimo de 
 
 ## 4. Tokens
 
+Tema claro. Os valores dos dois temas em uso estão em `app/globals.css`.
+
 | Token | Hex | Uso |
 | --- | --- | --- |
 | `bg` | `#faf8f4` | fundo da página |
 | `ink` | `#26221d` | título, nome da ponte, contorno da marca |
 | `body` | `#5a534a` | texto corrido |
-| `muted` | `#9a9082` | rótulo do rio, `carregando…`, rodapé |
-| `accent` | `#b4622f` | links, `-rolante`, ponto do relógio |
+| `muted` | `#726a5e` | rótulo do rio, rodapé (era `#9a9082`, abaixo de 4,5:1) |
+| `accent` | `#a3582a` | links, foco e item selecionado (era `#b4622f`, abaixo de 4,5:1) |
+| `brand` | `#b4622f` | só a marca: ponto do símbolo e `Rolante` |
 | `card` | `#ffffff` | fundo dos cartões |
 | `rule` | `#ece7df` | bordas |
 | `rule-soft` | `#f0ece4` | divisória interna do cartão |
-| `chip-border` | `#e4ddd1` | borda do relógio |
+| `chip-border` | `#d9d0c1` | borda de botões e campos |
 | `image-bg` | `#f3ede2` | fundo da imagem enquanto carrega |
-| `selection` | `#f0d9c4` | `::selection` |
+| `selection` | `#f0d9c4` | `::selection` e barra de estado com um print aberto; texto por cima sempre em `ink` |
 
 Um único acento. Sem sombras, sem gradientes. Profundidade só por borda e fundo branco.
 
@@ -104,7 +107,7 @@ Estrutura: `min-height: 100vh; display: flex; flex-direction: column`; o `main` 
 | Erro ao carregar | mesmo fundo do carregando, texto `imagem indisponível` em `muted`, cantos mantidos. Não usar vermelho |
 | Relógio sem dado | `--/--/---- --:--:--` |
 
-Foco de teclado: `outline: 2px solid #b4622f; outline-offset: 2px` nos links.
+Foco de teclado: contorno em `accent`, 2 px nos links e 3 px nos botões.
 
 ## 6. Implementação
 
@@ -140,3 +143,14 @@ O handoff foi desenhado sobre a versão estática do site, sem o vídeo ao vivo,
 - **Admin e login:** usam os mesmos tokens.
 - **Favicon:** fica em `app/icon.svg` (convenção do Next), não em `public/favicon.svg`.
 - **Título da página:** `Câmeras dos Rios - Rolante` (`app/layout.tsx`, `<title>` e `og:title`) e o `h1` «Câmeras dos Rios - Rolante/RS» são só texto de página, não a assinatura. Exceção registrada: a marca continua «Câmeras Rolante».
+
+## 9. Desenho da v2.0.0
+
+A v2 reorganizou a página pública e vale sobre as seções 1, 5 e 8 onde houver diferença. A identidade não mudou: Inter, um acento terracota, sem sombra nem gradiente, tema escuro como padrão.
+
+- **Nada cobre a imagem ao vivo**, porque a régua do rio não pode ser escondida. O estado fica numa barra logo abaixo: neutra ao vivo, `selection` com um print aberto, `bad-bg` sem sinal. As setas sobre a imagem só existem com um print aberto.
+- **Margens:** 16 px nas laterais da página e entre as câmeras, 12 px dentro do cartão. No celular, a imagem vai de ponta a ponta.
+- **Cabeçalho:** marca, relógio sem moldura, «Tela cheia» e tema; abaixo, o título «Câmeras dos rios de Rolante» e o resumo das câmeras. A fonte e os links das câmeras foram para o rodapé.
+- **Cartão:** nome da ponte e rio, com «Ampliar» e «Compartilhar» em ícone e texto. O histórico fica sempre visível, com seletor de dia, e o primeiro quadro da faixa é o ao vivo.
+- **Telas de vídeo** (ampliada e tela cheia): fundo `#181512` nos dois temas. No celular em pé, a imagem ampliada ocupa a altura da tela, abre com a régua no centro e rola para os lados.
+- **Alvos de toque:** 44 px no mínimo.

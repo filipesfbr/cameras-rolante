@@ -1,0 +1,79 @@
+.sheet {
+  width: min(460px, calc(100% - 32px));
+  max-width: none;
+  padding: 0; /* o clique no fundo fecha; com padding aqui, a borda da folha também fecharia */
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+}
+.sheet::backdrop {
+  background: rgba(20, 17, 14, 0.72);
+}
+.body {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.preview img {
+  flex: none;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.preview b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.preview span {
+  font-size: 15px;
+  color: var(--body);
+}
+.url {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--bg);
+  font-size: 14px;
+  color: var(--body);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.body > a,
+.body > button {
+  height: 50px;
+  font-size: 16px;
+}
+.body > .main,
+.body > .main:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+@media (max-width: 760px) {
+  .sheet {
+    width: 100%;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
+  }
+  .body {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+}

@@ -8,12 +8,13 @@
   --bg: #faf8f4;
   --ink: #26221d;
   --body: #5a534a;
-  --muted: #9a9082;
-  --accent: #b4622f;
+  --muted: #726a5e;
+  --accent: #a3582a; /* textos e links: passa no AA sobre bg, card e image-bg */
+  --brand: #b4622f; /* só o símbolo e o nome da marca */
   --card: #ffffff;
   --rule: #ece7df;
   --rule-soft: #f0ece4;
-  --chip-border: #e4ddd1;
+  --chip-border: #d9d0c1;
   --image-bg: #f3ede2;
   --selection: #f0d9c4;
   --brand-bg: #fbf4e9; /* preenchimento do símbolo */
@@ -28,7 +29,7 @@
   --warn: #9a5b12;
   --warn-bg: #f8ead2;
 
-  --gutter: 32px;
+  --gutter: 16px;
 
   --font-ui: var(--font-inter), system-ui, sans-serif;
 }
@@ -37,31 +38,26 @@
 [data-theme='dark'] {
   --bg: #26221d;
   --ink: #fbf4e9;
-  --body: rgba(251, 244, 233, 0.72);
-  --muted: rgba(251, 244, 233, 0.45);
+  --body: rgba(251, 244, 233, 0.76);
+  --muted: rgba(251, 244, 233, 0.62);
   --accent: #d98a52;
+  --brand: #d98a52;
   --card: #312c27;
   --rule: #403b35;
   --rule-soft: #403b35;
-  --chip-border: #4d4740;
+  --chip-border: #5a534b;
   --image-bg: #403b35;
-  --selection: rgba(217, 138, 82, 0.35);
+  --selection: #5d4431;
   --brand-bg: #26221d;
 
   --ok: #7cc488;
   --bad: #f08b80;
   --ok-bg: #2a3a2c;
   --ok-border: #3f6145;
-  --bad-bg: #432825;
+  --bad-bg: #4d2c28;
   --bad-border: #74403a;
   --warn: #e3a85e;
   --warn-bg: #42331f;
-}
-
-@media (max-width: 760px) {
-  :root {
-    --gutter: 20px;
-  }
 }
 
 * {
@@ -75,6 +71,10 @@ html {
 }
 html[data-theme='dark'] {
   color-scheme: dark;
+}
+/* tela ampliada ou folha aberta: a página não rola por trás */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 body {
