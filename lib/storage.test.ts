@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { state } from './state.ts';
-import { bucketUsage, countRange, days, dayTimes, deleteRange, frameOf, frames, framesOfDay, page, shotKey, sweep, type StorageIo } from './storage.ts';
+import { bucketUsage, countRange, days, dayTimes, deleteRange, findFrame, frameOf, frames, framesOfDay, page, shotKey, sweep, type StorageIo } from './storage.ts';
 import { cursorOf } from './time.ts';
 
 beforeEach(() => {
@@ -131,6 +131,23 @@ test('frames devolve a primeira página com URL pública', async () => {
     const f = await frames('cam', { limit: 2 }, io);
     assert.deepEqual(f.map((x) => x.id), ['2026-09-23T030000', '2026-09-23T010000']);
     assert.equal(f[0].thumb, 'https://pub.exemplo/shots/cam/2026-09-23/030000.thumb.jpg');
+  });
+});
+
+test('before no fim do dia (T240000) devolve o dia a partir do print mais recente', async () => {
+  assert.deepEqual(ids(await page(deps, { before: '2026-09-22T240000', limit: 10 })), ['22-23', '22-10', '21-10']);
+});
+
+test('findFrame acha o print exato e não consulta dia que não existe', async () => {
+  await withPublicUrlAsync(async () => {
+    const { io, listCalls } = fakeR2(['shots/cam/2026-09-23/101112.thumb.jpg']);
+    assert.equal((await findFrame('cam', '2026-09-23T101112', io))?.full, 'https://pub.exemplo/shots/cam/2026-09-23/101112.jpg');
+    assert.equal(await findFrame('cam', '2026-09-23T101113', io), null);
+    listCalls.length = 0;
+    assert.equal(await findFrame('cam', '1999-01-01T000000', io), null);
+    assert.equal(await findFrame('cam', 'lixo', io), null);
+    assert.deepEqual(listCalls, []);
+    assert.equal(state.memo.has('day:cam:1999-01-01'), false);
   });
 });
 
