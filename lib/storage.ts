@@ -79,6 +79,14 @@ export async function frames(cam: string, o: { before?: string | null; after?: s
   return found.map((f) => frameOf(cam, f.day, f.t));
 }
 
+/** O print exato de um link compartilhado; null se não existe mais (a retenção já apagou). */
+export async function findFrame(cam: string, cursor: string, io: StorageIo = defaultIo): Promise<Frame | null> {
+  const c = parseCursor(cursor);
+  // o dia vem da URL: só consulta se existir, senão data inventada viraria chave no memo e chamada ao R2
+  if (!c || !(await days(cam, io)).includes(c.day)) return null;
+  return (await dayTimes(cam, c.day, io)).includes(c.t) ? frameOf(cam, c.day, c.t) : null;
+}
+
 export async function framesOfDay(cam: string, day: string, io: StorageIo = defaultIo) {
   return (await dayTimes(cam, day, io)).map((t) => frameOf(cam, day, t));
 }

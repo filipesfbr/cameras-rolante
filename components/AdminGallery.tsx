@@ -71,13 +71,6 @@ export default function AdminGallery({
     };
   }, [cam, day, version]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-
   const del = () =>
     start(async () => {
       const r = await deletePeriod(cam, day, day);
@@ -160,11 +153,9 @@ export default function AdminGallery({
       )}
 
       {open && (
-        <Overlay
-          title={`${camera ? `${camera.location} — ${camera.name}` : cam} · ${when(open)}`}
-          frame={open.full}
-          onClose={() => setOpen(null)}
-        />
+        <Overlay title={camera ? `${camera.location} — ${camera.name}` : cam} status={when(open)} onClose={() => setOpen(null)}>
+          <img src={open.full} alt={`Print de ${when(open)}`} />
+        </Overlay>
       )}
     </section>
   );

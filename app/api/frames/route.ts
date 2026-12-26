@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { readConfig } from '@/lib/config';
 import { parseFramesQuery } from '@/lib/query';
-import { frames } from '@/lib/storage';
+import { days, frames } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +12,9 @@ export async function GET(req: NextRequest) {
   if ('error' in p) return NextResponse.json({ error: p.error }, { status: p.status });
 
   try {
-    return NextResponse.json({ frames: await frames(p.cam.id, { before: p.before, after: p.after, limit: p.limit }) }, { headers: { 'Cache-Control': 'no-store' } });
+    const list = await frames(p.cam.id, { before: p.before, after: p.after, limit: p.limit });
+    // dias com print, para o seletor: `frames` acabou de ler essa lista, então vem do memo
+    return NextResponse.json({ frames: list, days: await days(p.cam.id) }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('[frames]', (e as Error).message);
     return NextResponse.json({ error: 'falha ao ler o histórico' }, { status: 502 });
