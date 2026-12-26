@@ -1,6 +1,6 @@
 # Plano da Fase 2: experiência de uso do Câmeras Rolante
 
-**Status:** implementada na branch `feat/v2`; faltam o teste em celular real, o PR e a release v2.0.0. A Fase 0 saiu na v1.1.4 (dependências, cabeçalhos de segurança, canonical e 301 do domínio antigo). Plano revisado contra o código e a produção em 22/12/2026.
+**Status:** implementada na branch `feat/v2-compacta`; faltam o teste em celular real e a release v2.0.0. Em 26/12/2026 o desenho do item 6 foi trocado por uma versão compacta: textos e controles menores, sem o resumo no cabeçalho e sem o quadro "Ao vivo" na faixa. O que vale está na seção 9 de `docs/brand/cameras-rolante/README.md`. A Fase 0 saiu na v1.1.4 (dependências, cabeçalhos de segurança, canonical e 301 do domínio antigo). Plano revisado contra o código e a produção em 22/12/2026.
 
 **Contexto e decisões já tomadas:**
 

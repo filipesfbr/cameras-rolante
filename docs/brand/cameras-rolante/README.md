@@ -67,7 +67,7 @@ Tema claro. Os valores dos dois temas em uso estão em `app/globals.css`.
 | `rule-soft` | `#f0ece4` | divisória interna do cartão |
 | `chip-border` | `#d9d0c1` | borda de botões e campos |
 | `image-bg` | `#f3ede2` | fundo da imagem enquanto carrega |
-| `selection` | `#f0d9c4` | `::selection` e barra de estado com um print aberto; texto por cima sempre em `ink` |
+| `selection` | `#f0d9c4` | `::selection` e botão «Voltar ao vivo»; texto por cima sempre em `ink` |
 
 Um único acento. Sem sombras, sem gradientes. Profundidade só por borda e fundo branco.
 
@@ -148,9 +148,10 @@ O handoff foi desenhado sobre a versão estática do site, sem o vídeo ao vivo,
 
 A v2 reorganizou a página pública e vale sobre as seções 1, 5 e 8 onde houver diferença. A identidade não mudou: Inter, um acento terracota, sem sombra nem gradiente, tema escuro como padrão.
 
-- **Nada cobre a imagem ao vivo**, porque a régua do rio não pode ser escondida. O estado fica numa barra logo abaixo: neutra ao vivo, `selection` com um print aberto, `bad-bg` sem sinal. As setas sobre a imagem só existem com um print aberto.
-- **Margens:** 16 px nas laterais da página e entre as câmeras, 12 px dentro do cartão. No celular, a imagem vai de ponta a ponta.
-- **Cabeçalho:** marca, relógio sem moldura, «Tela cheia» e tema; abaixo, o título «Câmeras dos rios de Rolante» e o resumo das câmeras. A fonte e os links das câmeras foram para o rodapé.
-- **Cartão:** nome da ponte e rio, com «Ampliar» e «Compartilhar» em ícone e texto. O histórico fica sempre visível, com seletor de dia, e o primeiro quadro da faixa é o ao vivo.
+- **Nada cobre a imagem ao vivo**, porque a régua do rio não pode ser escondida. O estado é uma linha de texto abaixo do nome da ponte: `body` ao vivo, `accent` com um print aberto, `bad` sem sinal. As setas sobre a imagem só existem com um print aberto.
+- **Tamanhos:** textos de 12 a 15 px; só a assinatura (20 px, medidas da seção 5) e o título das telas por cima (16 px) passam disso.
+- **Margens:** 20 px nas laterais da página, 16 px entre as câmeras, 14 px dentro do cartão. O cartão não tem divisórias internas. No celular, a imagem vai de ponta a ponta.
+- **Cabeçalho:** uma linha só, com a assinatura e «Rios de Rolante/RS» (12 px) embaixo dela, relógio sem moldura, «Tela cheia» e tema, sem borda. O `h1` é a própria assinatura. A fonte e os links das câmeras foram para o rodapé.
+- **Cartão:** nome da ponte e rio na mesma linha, estado embaixo, «Compartilhar» e «Ampliar» sem borda à direita (só o ícone em cartão de até 520 px). Com um print aberto, aparece «Voltar ao vivo». O histórico fica sempre visível, com o seletor de dia em forma de texto e miniaturas de 88 px.
 - **Telas de vídeo** (ampliada e tela cheia): fundo `#181512` nos dois temas. No celular em pé, a imagem ampliada ocupa a altura da tela, abre com a régua no centro e rola para os lados.
-- **Alvos de toque:** 44 px no mínimo.
+- **Alvos de toque:** 44 px no mínimo com o dedo e 34 px com o mouse (`--tap` em `app/globals.css`). Onde o desenho é menor, a área de toque é maior que ele.
