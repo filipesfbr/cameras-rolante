@@ -58,13 +58,3 @@ export function stateText(s: PlayerState, print?: string | null) {
   const what = s === 'retrying' ? 'Reconectando' : s === 'down' ? 'Sem sinal' : 'Vídeo não funciona neste navegador';
   return print ? `${what}. Último print: ${print}` : what;
 }
-
-/** Resumo do cabeçalho */
-export function summary(states: PlayerState[]) {
-  const n = states.length;
-  const off = states.filter(isOffline).length;
-  if (off) return n === 1 ? 'Câmera sem sinal' : `${off} de ${n} câmeras sem sinal`;
-  if (states.includes('connecting')) return 'Conectando…';
-  const cams = n === 1 ? '1 câmera' : `${n} câmeras`;
-  return states.includes('blocked') ? cams : `${cams} ao vivo`;
-}

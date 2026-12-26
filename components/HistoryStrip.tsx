@@ -1,10 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isOffline, type PlayerState } from '@/lib/player';
 import type { Frame } from '@/lib/storage';
 import { dayOption, ddmm, hhmm, stamp, whenText } from '@/lib/time';
-import { StateDot } from './CameraPlayer';
 import { fetchFrames } from './fetchFrames';
 import Icon from './Icon';
 import s from './HistoryStrip.module.css';
@@ -15,9 +13,6 @@ const LIVE_EDGE_PX = 8; // "na ponta ao vivo" = scroll colado à esquerda (mais 
 type Props = {
   cam: string;
   batch: number;
-  /** estado do vídeo, para o quadro fixo do começo da faixa, que volta ao presente */
-  live: PlayerState;
-  onLive: () => void;
   selected: Frame | null;
   /** dia escolhido no seletor; null = a partir do mais recente */
   day: string | null;
@@ -30,7 +25,7 @@ type Props = {
  * Faixa horizontal: lote inicial de K thumbs, scroll infinito pra direita (mais antigos).
  * Print novo entra sozinho na esquerda, mas só se o usuário estiver na ponta ao vivo; num dia antigo, não entra.
  */
-export default function HistoryStrip({ cam, batch, live, onLive, selected, day, onDay, onOpen, onFrames }: Props) {
+export default function HistoryStrip({ cam, batch, selected, day, onDay, onOpen, onFrames }: Props) {
   const [frames, setFrames] = useState<Frame[]>([]);
   const [days, setDays] = useState<string[]>([]);
   const buffer = useRef<Frame[]>([]); // chegaram enquanto o usuário estava no passado
@@ -112,6 +107,12 @@ export default function HistoryStrip({ cam, batch, live, onLive, selected, day, 
     else if (a.right > b.right) sc.scrollBy({ left: a.right - b.right + 8, behavior });
   }, [shown]);
 
+  // voltou ao vivo: a faixa também volta para o print mais recente
+  const isLive = !selected;
+  useEffect(() => {
+    if (isLive) scroller.current?.scrollTo({ left: 0 });
+  }, [isLive]);
+
   // scroll infinito: sentinela na ponta direita. Recria ao crescer a lista pra re-checar se ainda está visível.
   useEffect(() => {
     if (!more || status !== 'ready' || !sentinel.current) return;
@@ -170,27 +171,18 @@ export default function HistoryStrip({ cam, batch, live, onLive, selected, day, 
 
   const today = stamp().day;
   const recent = days.at(-1);
+  const shownDay = (status === 'loading' ? null : selected?.day) ?? day ?? recent;
 
   return (
     <section className={s.panel} aria-label="Histórico de prints">
       <div className={s.head}>
         <h3 className={s.title}>Histórico</h3>
-        {buffered > 0 && (
-          <button
-            className={s.news}
-            onClick={() => {
-              flush();
-              scroller.current?.scrollTo({ left: 0 });
-            }}
-          >
-            {buffered} {buffered === 1 ? 'novo' : 'novos'}
-          </button>
-        )}
         {recent && (
           <span className={s.day}>
+            <span aria-hidden="true">{dayOption(shownDay ?? recent, today)}</span>
             <select
               aria-label="Ir para o dia"
-              value={(status === 'loading' ? null : selected?.day) ?? day ?? recent}
+              value={shownDay}
               onChange={(e) => pickDay(e.target.value)}
             >
               {[...days].reverse().map((d) => (
@@ -202,28 +194,26 @@ export default function HistoryStrip({ cam, batch, live, onLive, selected, day, 
             <Icon name="down" />
           </span>
         )}
+        {buffered > 0 && (
+          <button
+            className={s.news}
+            onClick={() => {
+              flush();
+              scroller.current?.scrollTo({ left: 0 });
+            }}
+          >
+            {buffered} {buffered === 1 ? 'novo' : 'novos'}
+          </button>
+        )}
       </div>
 
       <div className={s.row}>
-        <button
-          className={`${s.item} ${s.live}`}
-          aria-pressed={!selected}
-          onClick={() => {
-            scroller.current?.scrollTo({ left: 0 });
-            onLive();
-          }}
-        >
-          <span className={s.thumb}>
-            <StateDot state={live} />
-          </span>
-          {isOffline(live) ? 'Sem sinal' : 'Ao vivo'}
-        </button>
         {frames.length > 0 ? (
           <div ref={scroller} className={s.strip} onScroll={(e) => e.currentTarget.scrollLeft < LIVE_EDGE_PX && flush()}>
             {frames.map((f, i) => (
               <button key={f.id} className={s.item} aria-pressed={f.id === selected?.id} aria-label={`Print: ${whenText(f, today)}`} onClick={() => onOpen(f)}>
                 <span className={s.thumb}>
-                  <img src={f.thumb} alt="" loading="lazy" decoding="async" width={112} height={63} />
+                  <img src={f.thumb} alt="" loading="lazy" decoding="async" width={88} height={50} />
                   {(i === 0 ? f.day !== today : frames[i - 1].day !== f.day) && <span className={s.chip}>{ddmm(f.day)}</span>}
                 </span>
                 {hhmm(f.t)}

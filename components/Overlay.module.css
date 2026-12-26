@@ -27,11 +27,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 20px;
+  padding: 10px 16px;
 }
 .title {
   margin: 0;
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.25;
 }
@@ -39,12 +39,12 @@
   display: flex;
   align-items: center;
   margin: 0;
-  font-size: 15px;
+  font-size: 13px;
   color: var(--body);
 }
 .note {
   margin: 4px 0 0;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--accent);
 }
@@ -67,8 +67,8 @@
 .controls {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  padding: 14px 20px 18px;
+  gap: 8px;
+  padding: 10px 16px 14px;
 }
 .tip,
 .controls .zoom {
@@ -88,7 +88,7 @@
     display: block;
     margin: 0;
     padding: 10px 16px 0;
-    font-size: 14px;
+    font-size: 12px;
     text-align: center;
     color: var(--body);
   }
@@ -104,10 +104,10 @@
   }
   .controls > .small {
     grid-column: span 2;
-    height: 56px;
+    height: 50px;
     flex-direction: column;
     gap: 3px;
-    font-size: 13px;
+    font-size: 12px;
   }
   .controls .zoom {
     display: inline-flex;

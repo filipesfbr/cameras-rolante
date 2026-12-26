@@ -6,10 +6,10 @@
 
 .footer {
   margin: 0 var(--gutter);
-  padding: 18px 0 26px;
+  padding: 14px 0 20px;
   border-top: 1px solid var(--rule);
-  font-size: 14px;
-  line-height: 1.75;
+  font-size: 12px;
+  line-height: 1.65;
   color: var(--muted);
   text-align: center;
 }

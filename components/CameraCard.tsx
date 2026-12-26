@@ -103,29 +103,32 @@ export default function CameraCard({ cam, historyBatch, link, open, onOpenChange
         </div>
 
         {/* o estado fica embaixo da imagem, nunca por cima: a régua do rio não pode ser coberta */}
-        <div className={`${s.bar} ${frame ? s.past : isOffline(live.state) ? s.down : ''}`}>
-          <p role="status">{status}</p>
-          {frame && <button onClick={leaving(goLive)}>Voltar ao vivo</button>}
-        </div>
-
         <div className={s.label}>
-          <div>
-            <h2 className={s.name}>{cam.name}</h2>
-            <p className={s.river}>{cam.location}</p>
+          <div className={s.info}>
+            <h2 className={s.name}>
+              {cam.name} <span className={`${s.river} ${frame ? s.word : ''}`}>{cam.location}</span>
+            </h2>
+            <p role="status" className={`${s.status} ${frame ? s.past : isOffline(live.state) ? s.down : ''}`}>
+              {status}
+            </p>
           </div>
-          <div className={s.actions}>
-            <button className={s.action} onClick={() => onOpenChange(true)}>
-              <Icon name="expand" />
-              Ampliar
+          {frame && (
+            <button className={s.back} onClick={leaving(goLive)} aria-label="Voltar ao vivo">
+              <span className={s.word}>Voltar ao vivo</span>
+              <span className={s.short}>Ao vivo</span>
             </button>
-            <button className={s.action} onClick={() => setSharing(true)}>
-              <Icon name="share" />
-              Compartilhar
-            </button>
-          </div>
+          )}
+          <button className={ui.ghost} onClick={() => setSharing(true)} aria-label="Compartilhar" title="Compartilhar">
+            <Icon name="share" />
+            <span className={s.word}>Compartilhar</span>
+          </button>
+          <button className={ui.ghost} onClick={() => onOpenChange(true)} aria-label="Ampliar" title="Ampliar">
+            <Icon name="expand" />
+            <span className={s.word}>Ampliar</span>
+          </button>
         </div>
 
-        <HistoryStrip cam={cam.id} batch={historyBatch} live={live.state} onLive={goLive} selected={frame} day={day} onDay={setDay} onOpen={setFrame} onFrames={setFrames} />
+        <HistoryStrip cam={cam.id} batch={historyBatch} selected={frame} day={day} onDay={setDay} onOpen={setFrame} onFrames={setFrames} />
       </article>
 
       {/* fora do <article>: evento do React sobe pela árvore de componentes, e a seta andaria dois prints */}

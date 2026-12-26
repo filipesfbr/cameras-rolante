@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fail, newTry, stateText, summary, watch, type PlayerState } from './player.ts';
+import { fail, newTry, stateText, watch, type PlayerState } from './player.ts';
 
 /** roda o vigia de segundo em segundo; `moves(s)` diz se o vídeo andou no segundo s */
 function run(attempts: number, seconds: number, moves: (s: number) => boolean) {
@@ -53,13 +53,4 @@ test('stateText junta o último print só quando está sem sinal', () => {
   assert.equal(stateText('live', 'hoje, 20:34'), 'Ao vivo');
   assert.equal(stateText('down', 'hoje, 20:34'), 'Sem sinal. Último print: hoje, 20:34');
   assert.equal(stateText('retrying', null), 'Reconectando');
-});
-
-test('summary conta as câmeras', () => {
-  assert.equal(summary(['live', 'live']), '2 câmeras ao vivo');
-  assert.equal(summary(['live']), '1 câmera ao vivo');
-  assert.equal(summary(['live', 'down']), '1 de 2 câmeras sem sinal');
-  assert.equal(summary(['retrying']), 'Câmera sem sinal');
-  assert.equal(summary(['live', 'connecting']), 'Conectando…');
-  assert.equal(summary(['live', 'blocked']), '2 câmeras');
 });

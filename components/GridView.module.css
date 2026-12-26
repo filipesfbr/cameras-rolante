@@ -2,7 +2,7 @@
   grid-template-rows: auto minmax(0, 1fr);
 }
 .grid {
-  --caption: 48px;
+  --caption: 34px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -10,9 +10,9 @@
   gap: 4px;
   overflow-y: auto;
 }
-/* a maior largura que cabe na coluna sem estourar a altura da linha (68px = barra do topo) */
+/* a maior largura que cabe na coluna sem estourar a altura da linha (64px = barra do topo) */
 .tile {
-  width: min(calc((100% - (var(--cols) - 1) * 4px) / var(--cols)), calc(((100dvh - 68px) / var(--rows) - var(--caption) - 4px) * 16 / 9));
+  width: min(calc((100% - (var(--cols) - 1) * 4px) / var(--cols)), calc(((100dvh - 64px) / var(--rows) - var(--caption) - 4px) * 16 / 9));
   margin: 0;
 }
 .video {
@@ -25,8 +25,8 @@
   justify-content: space-between;
   gap: 0 12px;
   min-height: var(--caption);
-  padding: 0 16px;
-  font-size: 17px;
+  padding: 0 14px;
+  font-size: 14px;
 }
 .caption b {
   font-weight: 600;
@@ -34,7 +34,7 @@
 .caption span {
   display: flex;
   align-items: center;
-  font-size: 15px;
+  font-size: 13px;
   color: var(--body);
 }
 

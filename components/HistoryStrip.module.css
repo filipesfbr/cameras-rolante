@@ -1,88 +1,90 @@
 .panel {
-  border-top: 1px solid var(--rule);
-  padding: 8px 0 10px;
+  padding-bottom: 8px;
 }
 .head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 12px;
-  margin-bottom: 8px;
+  gap: 8px;
+  height: 30px;
+  padding: 0 14px;
+  font-size: 13px;
 }
 .title {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--muted);
 }
 .news {
-  height: 44px;
-  padding: 0 14px;
+  position: relative;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 10px;
   border: 1px solid var(--accent);
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--selection);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
+/* área de toque de --tap sem aumentar o desenho */
+.news::after {
+  content: '';
+  position: absolute;
+  inset: calc((22px - var(--tap)) / 2) 0;
+}
+/* o <select> fica invisível por cima do texto: com menos de 16 px, o iPhone daria zoom ao focar */
 .day {
   position: relative;
   display: flex;
   align-items: center;
-  margin-left: auto;
+  gap: 3px;
+  border-radius: 4px;
+  font-weight: 600;
 }
 .day select {
-  appearance: none;
-  height: 44px;
-  padding: 0 38px 0 14px;
-  border: 1px solid var(--chip-border);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px; /* menor que isso o iPhone dá zoom ao focar */
-  font-weight: 500;
+  position: absolute;
+  inset: calc((100% - var(--tap)) / 2) -8px;
+  width: calc(100% + 16px);
+  height: var(--tap);
+  opacity: 0;
+  font-size: 16px;
   cursor: pointer;
 }
-.day select:hover {
-  border-color: var(--accent);
-}
 .day svg {
-  position: absolute;
-  right: 11px;
-  pointer-events: none;
+  width: 14px;
+  height: 14px;
+}
+.day:hover {
+  color: var(--accent);
+}
+.day:has(select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-height: 94px; /* reserva a altura das miniaturas: carregar não empurra a página */
-  padding-left: 12px;
+  min-height: 80px; /* reserva a altura das miniaturas: carregar não empurra a página */
 }
 .strip {
-  flex: 1;
-  min-width: 0;
   display: flex;
-  gap: 10px;
+  gap: 6px;
   overflow-x: auto;
-  /* folga de 3 px para o contorno do selecionado não ser cortado pela rolagem */
-  margin: -3px 0 0 -3px;
-  padding: 3px 12px 6px 3px;
+  padding: 3px 14px 4px; /* 3 px de folga: a rolagem não corta o contorno do selecionado */
   scrollbar-width: thin;
   scrollbar-color: var(--chip-border) transparent;
 }
 .item {
   flex: none;
-  width: 112px;
+  width: 88px;
   padding: 0;
   border: none;
-  border-radius: 9px;
+  border-radius: 6px;
   background: none;
   color: var(--body);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   text-align: center;
   cursor: pointer;
@@ -95,8 +97,8 @@
   position: relative;
   display: block;
   aspect-ratio: 16 / 9;
-  margin-bottom: 5px;
-  border-radius: 9px;
+  margin-bottom: 3px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--image-bg); /* aparece enquanto a imagem carrega */
 }
@@ -110,29 +112,17 @@
   box-shadow: 0 0 0 1px var(--accent);
 }
 .item[aria-pressed='true'] .thumb {
-  box-shadow: 0 0 0 3px var(--accent);
-}
-/* "Ao vivo": primeiro quadro, fora da rolagem, sempre à vista */
-.live .thumb {
-  display: grid;
-  place-items: center;
-  background: var(--bg);
-  box-shadow: 0 0 0 1px var(--chip-border);
-}
-.live .thumb i {
-  width: 14px;
-  height: 14px;
-  margin: 0;
+  box-shadow: 0 0 0 2px var(--accent);
 }
 .chip {
   position: absolute;
-  top: 5px;
-  left: 5px;
-  padding: 1px 7px;
-  border-radius: 5px;
+  top: 3px;
+  left: 3px;
+  padding: 0 5px;
+  border-radius: 4px;
   background: rgba(20, 17, 14, 0.82);
   color: #fff;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
 }
 .sentinel {
@@ -141,12 +131,12 @@
 }
 .hint {
   margin: 0;
-  padding: 18px 12px 0 0;
-  font-size: 15px;
+  padding: 10px 14px;
+  font-size: 13px;
   color: var(--body);
 }
 .retry {
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 0;
   border: none;
   background: none;
@@ -158,20 +148,7 @@
 }
 .item:focus-visible,
 .news:focus-visible,
-.retry:focus-visible,
-.day select:focus-visible {
-  outline: 3px solid var(--accent);
+.retry:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-@media (max-width: 760px) {
-  .head {
-    padding-inline: 16px;
-  }
-  .row {
-    padding-left: 16px;
-  }
-  .item {
-    width: 104px;
-  }
 }
