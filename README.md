@@ -35,11 +35,13 @@ carregados das páginas das câmeras em `rolante.solutti.net`.
 ## O que tem
 
 - **Ao vivo** direto no navegador (HLS com [hls.js](https://github.com/video-dev/hls.js)), com reconexão
-  automática, contagem regressiva, aviso `FORA DO AR` e detecção de stream travado.
-- **Mosaico em tela cheia** com todas as câmeras de uma vez.
-- **Histórico por câmera:** faixa de miniaturas com rolagem infinita para trás. Print novo entra sozinho,
-  clicar amplia, e as setas `←` `→` (botões e teclado) navegam entre os prints, com o horário sobre a imagem.
-  O botão **Ao vivo** volta para o vídeo.
+  automática que não desiste e detecção de stream travado.
+- **Câmera sem sinal mostra o último print**, com o horário dele, até o vídeo voltar.
+- **Tela cheia** com todas as câmeras de uma vez, cada uma com nome e estado.
+- **Histórico por câmera:** faixa de miniaturas sempre à vista, com seletor de dia e rolagem infinita para trás.
+  Print novo entra sozinho, e as setas `←` `→` (botões e teclado) navegam entre os prints, também na tela
+  ampliada. **Ao vivo** volta para o vídeo.
+- **Compartilhar** um print ou a câmera ao vivo por link ou WhatsApp. A prévia do link é o próprio print.
 - **Captura 24/7 no servidor:** grava mesmo com ninguém com o navegador aberto.
 
 ## Como funciona

@@ -1,66 +1,49 @@
-.root {
-  position: fixed;
-  inset: 0;
-  background: var(--tinta);
-  z-index: 1000;
-}
-.close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 1001;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--creme);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 8px;
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 16px;
-}
-.close:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.root[open] {
+  grid-template-rows: auto minmax(0, 1fr);
 }
 .grid {
-  width: 100%;
-  height: 100%;
+  --caption: 34px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-content: center;
-  gap: 2px;
+  gap: 4px;
+  overflow-y: auto;
+}
+/* a maior largura que cabe na coluna sem estourar a altura da linha (64px = barra do topo) */
+.tile {
+  width: min(calc((100% - (var(--cols) - 1) * 4px) / var(--cols)), calc(((100dvh - 64px) / var(--rows) - var(--caption) - 4px) * 16 / 9));
+  margin: 0;
 }
 .video {
-  width: calc((100% - (var(--cols) - 1) * 2px) / var(--cols));
-  height: calc((100% - (var(--rows) - 1) * 2px) / var(--rows));
-  object-fit: contain; /* nunca corta a imagem */
-  background: var(--tinta);
+  aspect-ratio: 16 / 9;
+}
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: var(--caption);
+  padding: 0 14px;
+  font-size: 14px;
+}
+.caption b {
+  font-weight: 600;
+}
+.caption span {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--body);
 }
 
-/* retrato (celular em pé): uma câmera embaixo da outra, na largura toda; se passar da tela, rola */
+/* virou o celular em pé com a tela aberta: uma câmera embaixo da outra; se passar da tela, rola */
 @media (orientation: portrait) {
   .grid {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    align-content: stretch;
-    overflow-y: auto;
+    align-content: flex-start;
   }
-  .video {
+  .tile {
     width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    flex: none;
-  }
-  /* margem auto centraliza quando cabe e zera quando estoura (justify-content: center cortaria o topo) */
-  .video:first-child {
-    margin-top: auto;
-  }
-  .video:last-child {
-    margin-bottom: auto;
   }
 }

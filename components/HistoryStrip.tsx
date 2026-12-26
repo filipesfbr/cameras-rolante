@@ -2,74 +2,116 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Frame } from '@/lib/storage';
+import { dayOption, ddmm, hhmm, stamp, whenText } from '@/lib/time';
+import { fetchFrames } from './fetchFrames';
+import Icon from './Icon';
 import s from './HistoryStrip.module.css';
 
 const POLL_MS = 60_000;
 const LIVE_EDGE_PX = 8; // "na ponta ao vivo" = scroll colado à esquerda (mais recente à esquerda)
 
-const hhmm = (t: string) => `${t.slice(0, 2)}:${t.slice(2, 4)}`;
-const ddmm = (day: string) => `${day.slice(8)}/${day.slice(5, 7)}`;
-
-async function fetchFrames(cam: string, qs: string): Promise<Frame[]> {
-  const r = await fetch(`/api/frames?cam=${encodeURIComponent(cam)}&${qs}`);
-  if (!r.ok) throw new Error(String(r.status));
-  return (await r.json()).frames;
-}
+type Props = {
+  cam: string;
+  batch: number;
+  selected: Frame | null;
+  /** dia escolhido no seletor; null = a partir do mais recente */
+  day: string | null;
+  onDay: (day: string | null) => void;
+  onOpen: (f: Frame) => void;
+  onFrames: (f: Frame[]) => void;
+};
 
 /**
- * Faixa horizontal: lote inicial de K thumbs, scroll infinito pra direita (mais antigos),
- * print novo entra sozinho na esquerda, mas só se o usuário estiver na ponta ao vivo.
+ * Faixa horizontal: lote inicial de K thumbs, scroll infinito pra direita (mais antigos).
+ * Print novo entra sozinho na esquerda, mas só se o usuário estiver na ponta ao vivo; num dia antigo, não entra.
  */
-export default function HistoryStrip({ cam, batch, intervalMin, selected, onOpen, onFrames }: { cam: string; batch: number; intervalMin: number; selected: string | null; onOpen: (f: Frame) => void; onFrames: (f: Frame[]) => void }) {
+export default function HistoryStrip({ cam, batch, selected, day, onDay, onOpen, onFrames }: Props) {
   const [frames, setFrames] = useState<Frame[]>([]);
+  const [days, setDays] = useState<string[]>([]);
   const buffer = useRef<Frame[]>([]); // chegaram enquanto o usuário estava no passado
   const [buffered, setBuffered] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [more, setMore] = useState(true);
   const scroller = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
+  const list = useRef(0); // número da lista atual: resposta de uma lista anterior (outro dia) é descartada
   const busy = useRef(false);
   const oldest = useRef<string | null>(null);
   const newest = useRef<string | null>(null);
+  const picked = useRef<string | null>(null); // dia recém-escolhido: abre o print mais recente dele quando a lista chegar
 
+  /** próximo lote mais antigo; o primeiro da lista substitui o que está na tela */
   const loadOlder = useCallback(async () => {
     if (busy.current) return;
     busy.current = true;
+    const mine = list.current;
+    const first = oldest.current === null;
+    const before = oldest.current ?? (day && `${day}T240000`); // T240000 = depois do último print do dia
     try {
-      const got = await fetchFrames(cam, oldest.current ? `before=${oldest.current}&limit=${batch}` : `limit=${batch}`);
-      if (got.length) {
-        setFrames((f) => [...f, ...got]);
-        oldest.current = got[got.length - 1].id;
-        newest.current ??= got[0].id;
+      const got = await fetchFrames(cam, `${before ? `before=${before}&` : ''}limit=${batch}`);
+      if (mine !== list.current) return;
+      setDays(got.days);
+      setFrames((f) => (first ? got.frames : [...f, ...got.frames]));
+      if (got.frames.length) {
+        oldest.current = got.frames[got.frames.length - 1].id;
+        newest.current ??= got.frames[0].id;
+        if (picked.current === got.frames[0].day) onOpen(got.frames[0]);
       }
-      setMore(got.length >= batch);
+      picked.current = null;
+      setMore(got.frames.length >= batch);
       setStatus('ready');
     } catch {
+      if (mine !== list.current) return;
+      if (first) setFrames([]); // não deixa os prints de um dia embaixo do nome de outro
       setStatus('error');
       setMore(false);
     } finally {
-      busy.current = false;
+      if (mine === list.current) busy.current = false;
     }
-  }, [cam, batch]);
+  }, [cam, batch, day, onOpen]);
 
+  // lista nova ao montar e ao trocar de dia; a antiga fica na tela até a resposta chegar
   useEffect(() => {
+    list.current++;
+    busy.current = false;
+    oldest.current = null;
+    newest.current = null;
+    buffer.current = [];
+    setBuffered(0);
+    setStatus('loading');
+    setMore(true);
+    scroller.current?.scrollTo({ left: 0 });
     void loadOlder();
   }, [loadOlder]);
 
   // o card navega pelas setas usando esta lista
   useEffect(() => onFrames(frames), [frames, onFrames]);
 
+  // print aberto por link: carrega para trás até ele aparecer na faixa
+  const last = frames.at(-1)?.id;
+  useEffect(() => {
+    if (status === 'ready' && more && selected && last && selected.id < last) void loadOlder();
+  }, [status, more, selected, last, loadOlder]);
+
   // seta mudou o print: traz o thumb selecionado pra dentro da faixa (só rola a faixa, nunca a página).
   // Chegar na ponta direita também dispara o scroll infinito.
+  const shown = selected && frames.some((f) => f.id === selected.id) ? selected.id : null;
   useEffect(() => {
     const sc = scroller.current;
     const el = sc?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (!sc || !el) return;
     const a = el.getBoundingClientRect();
     const b = sc.getBoundingClientRect();
-    if (a.left < b.left) sc.scrollBy({ left: a.left - b.left - 8, behavior: 'smooth' });
-    else if (a.right > b.right) sc.scrollBy({ left: a.right - b.right + 8, behavior: 'smooth' });
-  }, [selected]);
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (a.left < b.left) sc.scrollBy({ left: a.left - b.left - 8, behavior });
+    else if (a.right > b.right) sc.scrollBy({ left: a.right - b.right + 8, behavior });
+  }, [shown]);
+
+  // voltou ao vivo: a faixa também volta para o print mais recente
+  const isLive = !selected;
+  useEffect(() => {
+    if (isLive) scroller.current?.scrollTo({ left: 0 });
+  }, [isLive]);
 
   // scroll infinito: sentinela na ponta direita. Recria ao crescer a lista pra re-checar se ainda está visível.
   useEffect(() => {
@@ -90,19 +132,23 @@ export default function HistoryStrip({ cam, batch, intervalMin, selected, onOpen
     setFrames((f) => [...b, ...f]);
   }, []);
 
-  // polling de prints novos
+  // polling de prints novos. Num dia antigo não roda: o `after` devolve os mais recentes de todos, não os
+  // seguintes ao cursor, e os de hoje entrariam colados no dia antigo, com um buraco no meio.
   useEffect(() => {
+    if (day) return;
     const id = setInterval(async () => {
       if (document.hidden) return;
+      const mine = list.current;
       try {
         if (!newest.current) return void (await loadOlder()); // câmera ainda sem nenhum print
         const got = await fetchFrames(cam, `after=${newest.current}&limit=48`);
-        if (!got.length) return;
-        newest.current = got[0].id;
+        if (!got.frames.length || mine !== list.current) return;
+        setDays(got.days);
+        newest.current = got.frames[0].id;
         const atLive = (scroller.current?.scrollLeft ?? 0) < LIVE_EDGE_PX;
-        if (atLive) setFrames((f) => [...got, ...f]);
+        if (atLive) setFrames((f) => [...got.frames, ...f]);
         else {
-          buffer.current = [...got, ...buffer.current];
+          buffer.current = [...got.frames, ...buffer.current];
           setBuffered(buffer.current.length);
         }
       } catch {
@@ -110,61 +156,93 @@ export default function HistoryStrip({ cam, batch, intervalMin, selected, onOpen
       }
     }, POLL_MS);
     return () => clearInterval(id);
-  }, [cam, loadOlder]);
+  }, [cam, day, loadOlder]);
 
-  const showNew = () => {
-    flush();
-    scroller.current?.scrollTo({ left: 0 });
+  const pickDay = (d: string) => {
+    const loaded = [...buffer.current, ...frames].find((f) => f.day === d); // a lista não tem buracos: é o mais recente do dia
+    if (loaded) {
+      flush();
+      onOpen(loaded);
+    } else {
+      picked.current = d;
+      onDay(d === recent ? null : d);
+    }
   };
 
+  const today = stamp().day;
+  const recent = days.at(-1);
+  const shownDay = (status === 'loading' ? null : selected?.day) ?? day ?? recent;
+
   return (
-    <div className={s.panel}>
-      <div className={s.eyebrow}>
-        Histórico · a cada {intervalMin} min
+    <section className={s.panel} aria-label="Histórico de prints">
+      <div className={s.head}>
+        <h3 className={s.title}>Histórico</h3>
+        {recent && (
+          <span className={s.day}>
+            <span aria-hidden="true">{dayOption(shownDay ?? recent, today)}</span>
+            <select
+              aria-label="Ir para o dia"
+              value={shownDay}
+              onChange={(e) => pickDay(e.target.value)}
+            >
+              {[...days].reverse().map((d) => (
+                <option key={d} value={d}>
+                  {dayOption(d, today)}
+                </option>
+              ))}
+            </select>
+            <Icon name="down" />
+          </span>
+        )}
         {buffered > 0 && (
-          <button className={s.news} onClick={showNew}>
-            {buffered} {buffered === 1 ? 'nova' : 'novas'}
+          <button
+            className={s.news}
+            onClick={() => {
+              flush();
+              scroller.current?.scrollTo({ left: 0 });
+            }}
+          >
+            {buffered} {buffered === 1 ? 'novo' : 'novos'}
           </button>
         )}
       </div>
 
-      {status === 'loading' && <div className={s.hint}>Carregando…</div>}
-      {status === 'error' && frames.length === 0 && (
-        <div className={s.hint}>
-          Não foi possível carregar.{' '}
-          <button
-            className={s.retry}
-            onClick={() => {
-              setStatus('loading');
-              setMore(true);
-              void loadOlder();
-            }}
-          >
-            tentar de novo
-          </button>
-        </div>
-      )}
-      {status === 'ready' && frames.length === 0 && <div className={s.hint}>Sem prints ainda para esta câmera.</div>}
-
-      {frames.length > 0 && (
-        <div
-          ref={scroller}
-          className={s.strip}
-          data-history-scroll
-          onScroll={(e) => e.currentTarget.scrollLeft < LIVE_EDGE_PX && flush()}
-        >
-          {frames.map((f, i) => (
-            <button key={f.id} className={`${s.item} ${f.id === selected ? s.selected : ''}`} aria-pressed={f.id === selected} onClick={() => onOpen(f)} title={`${ddmm(f.day)} ${hhmm(f.t)}`}>
-              <span className={s.thumb}>
-                <img src={f.thumb} alt="" loading="lazy" decoding="async" width={96} height={64} />
-                {(i === 0 || frames[i - 1].day !== f.day) && <span className={s.day}>{ddmm(f.day)}</span>}
-              </span>
-              <span className={s.time}>{hhmm(f.t)}</span>
-            </button>
-          ))}
-          {more && <div ref={sentinel} className={s.sentinel} />}
-        </div>
-      )}
-    </div>
+      <div className={s.row}>
+        {frames.length > 0 ? (
+          <div ref={scroller} className={s.strip} onScroll={(e) => e.currentTarget.scrollLeft < LIVE_EDGE_PX && flush()}>
+            {frames.map((f, i) => (
+              <button key={f.id} className={s.item} aria-pressed={f.id === selected?.id} aria-label={`Print: ${whenText(f, today)}`} onClick={() => onOpen(f)}>
+                <span className={s.thumb}>
+                  <img src={f.thumb} alt="" loading="lazy" decoding="async" width={88} height={50} />
+                  {(i === 0 ? f.day !== today : frames[i - 1].day !== f.day) && <span className={s.chip}>{ddmm(f.day)}</span>}
+                </span>
+                {hhmm(f.t)}
+              </button>
+            ))}
+            {more && <div ref={sentinel} className={s.sentinel} />}
+          </div>
+        ) : (
+          <p className={s.hint}>
+            {status === 'loading' && 'Carregando…'}
+            {status === 'ready' && 'Sem prints ainda para esta câmera.'}
+            {status === 'error' && (
+              <>
+                Não foi possível carregar.{' '}
+                <button
+                  className={s.retry}
+                  onClick={() => {
+                    setStatus('loading');
+                    setMore(true);
+                    void loadOlder();
+                  }}
+                >
+                  Tentar de novo
+                </button>
+              </>
+            )}
+          </p>
+        )}
+      </div>
+    </section>
   );
 }

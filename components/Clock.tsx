@@ -1,25 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { hhmm, stamp } from '@/lib/time';
 import s from './Clock.module.css';
 
-const p = (n: number) => String(n).padStart(2, '0');
-
+/** Hora de Brasília, a mesma dos prints. */
 export default function Clock() {
-  const [text, setText] = useState('--/--/---- --:--:--'); // só preenche no cliente: evita hydration mismatch
+  const [now, setNow] = useState<{ day: string; t: string } | null>(null); // só preenche no cliente: evita hydration mismatch
   useEffect(() => {
-    const tick = () => {
-      const d = new Date();
-      setText(`${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} - ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`);
-    };
+    const tick = () => setNow(stamp());
     tick();
     const i = setInterval(tick, 1000);
     return () => clearInterval(i);
   }, []);
   return (
     <div className={s.time}>
-      <span className={s.dot} />
-      {text}
+      <span className={s.date}>{now ? now.day.split('-').reverse().join('/') : '--/--/----'}</span> {now ? hhmm(now.t) : '--:--'}
     </div>
   );
 }
